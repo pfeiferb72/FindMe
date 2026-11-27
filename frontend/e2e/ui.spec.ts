@@ -64,6 +64,24 @@ test('Finder schreibt ohne Registrierung und erhält einen persönlichen Link', 
   expect(sent).toMatchObject({ message: 'Liegt im Büro.', language: 'de', website: '' });
 });
 
+test('Persönlicher Link funktioniert auch nach „Kein Zugriff“ im selben Tab', async ({ page: p }) => {
+  let withToken = false;
+  await mockApi(p, {
+    'GET /api/public/conversations/Pub123456789012345678': (r) => (withToken
+      ? r.fulfill({ json: conversation([{ id: 1, sender: 'OWNER', body: 'Hallo Finder', attachmentIds: [], createdAt: now, own: false }]) })
+      : r.fulfill({ status: 403, json: { code: 'FINDER_ACCESS_DENIED', detail: 'Kein Zugriff' } })),
+    'POST /api/public/conversations/Pub123456789012345678/session': (r) => {
+      withToken = true;
+      return r.fulfill({ json: conversation([{ id: 1, sender: 'OWNER', body: 'Hallo Finder', attachmentIds: [], createdAt: now, own: false }]) });
+    },
+    'POST /api/public/conversations/Pub123456789012345678/read': (r) => r.fulfill({ status: 204 }),
+  });
+  await p.goto('/c/Pub123456789012345678');
+  await expect(p.getByRole('heading', { name: 'Kein Zugriff auf diese Konversation.' })).toBeVisible();
+  await p.goto('/c/Pub123456789012345678#geheim');
+  await expect(p.getByText('Hallo Finder')).toBeVisible();
+});
+
 test('Unaktivierter Vorratscode führt zur Aktivierung', async ({ page: p }) => {
   await mockApi(p, {
     'GET /api/public/f/Stock5678901234567890ab': (r) => r.fulfill({ json: { state: 'UNASSIGNED', itemType: 'FINDME', hasPhoto: false, powDifficulty: 0, preview: false } }),

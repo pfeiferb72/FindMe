@@ -50,6 +50,13 @@ export default function FinderConversationPage() {
 
   useEffect(() => { void load(); }, [load]);
 
+  // Persönlichen Link im selben Tab öffnen (nur das Fragment ändert sich) → erneut laden
+  useEffect(() => {
+    const onHash = () => { if (window.location.hash.length > 1) void load(); };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, [load]);
+
   const sendEmail = async (e: FormEvent) => {
     e.preventDefault();
     setError('');
