@@ -135,7 +135,9 @@ jobs:
           set -o pipefail
           docker compose --progress plain build 2>&1 | tee build.log
       - name: System starten
-        run: docker compose up -d --wait --wait-timeout 300
+        run: |
+          set -o pipefail
+          docker compose up -d --wait --wait-timeout 300 2>&1 | tee up.log
       - name: Rauchtest
         run: bash deploy/smoke-test.sh 2>&1 | tee smoke.log; exit ${PIPESTATUS[0]}
       - name: Browser-Ende-zu-Ende gegen das Gesamtsystem
@@ -159,6 +161,7 @@ jobs:
           {
             echo "## docker compose ps"; docker compose ps -a 2>&1
             echo; echo "## build.log (Ende)"; [ -f build.log ] && grep -nE 'ERROR|failed|error' build.log | tail -30; [ -f build.log ] && tail -25 build.log
+            echo; echo "## up.log"; [ -f up.log ] && tail -40 up.log
             echo; echo "## smoke.log"; [ -f smoke.log ] && tail -40 smoke.log
             echo; echo "## e2e.log"; [ -f e2e.log ] && tail -60 e2e.log
             for svc in backend web storage db backup; do

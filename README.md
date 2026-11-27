@@ -90,12 +90,14 @@ Tests:
 ```bash
 cd backend && mvn verify          # Unit- und Integrationstests (Integrationstests: Testcontainers oder FINDME_TEST_DB_URL)
 cd frontend && npm run typecheck && npm test && npm run build
+cd frontend && npx playwright install chromium && npm run e2e   # Browser-Tests (Smartphone + Desktop)
 bash deploy/smoke-test.sh         # End-to-End gegen das laufende Compose-System
+E2E_BASE_URL=http://localhost:8088 npx playwright test e2e/system.spec.ts   # Browser-E2E gegen Compose
 ```
 
 Die GitHub-Actions-Pipeline (`.github/workflows/ci.yml`) baut und testet Backend und Frontend, baut alle Images,
-startet das Gesamtsystem, führt den Rauchtest (inkl. Finder-Ablauf, Zugriffsschutz, 2FA-Administration) aus und
-prüft die verschlüsselte Datensicherung.
+führt Browser-Tests aus, startet das Gesamtsystem, führt den Rauchtest (inkl. Finder-Ablauf, Zugriffsschutz,
+2FA-Administration) und einen Browser-Ende-zu-Ende-Test aus und prüft die verschlüsselte Datensicherung.
 
 ## Dokumentation
 
