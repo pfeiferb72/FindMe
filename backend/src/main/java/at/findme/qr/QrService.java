@@ -173,7 +173,8 @@ public class QrService {
                         + "where qr_code_id = ? and device_class <> 'BOT' and scanned_at >= ? group by 1",
                 rs -> {
                     LocalDate day = rs.getDate(1).toLocalDate();
-                    counts.computeIfPresent(day, (k, v) -> v + rs.getLong(2));
+                    long n = rs.getLong(2);
+                    counts.computeIfPresent(day, (k, v) -> v + n);
                 },
                 qrId, Date.valueOf(today.minusDays(d - 1)));
         List<Map<String, Object>> out = new ArrayList<>();
