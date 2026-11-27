@@ -31,6 +31,7 @@ services:
     environment:
       ROOT_ACCESS_KEY: ${S3_ACCESS_KEY}
       ROOT_SECRET_KEY: ${S3_SECRET_KEY}
+      VGW_REGION: eu-central-1
     volumes:
       - storage-data:/data
 
@@ -60,6 +61,7 @@ services:
       FINDME_HMAC_SECRET: ${FINDME_HMAC_SECRET}
       FINDME_STORAGE_TYPE: s3
       FINDME_S3_ENDPOINT: http://storage:9000
+      FINDME_S3_REGION: eu-central-1
       FINDME_S3_BUCKET: ${FINDME_S3_BUCKET:-findme}
       FINDME_S3_ACCESS_KEY: ${S3_ACCESS_KEY}
       FINDME_S3_SECRET_KEY: ${S3_SECRET_KEY}
