@@ -131,20 +131,28 @@ jobs:
         run: |
           docker compose exec -T backup /usr/local/bin/backup.sh
           docker compose exec -T backup sh -c 'ls -l /backups && cd /backups && sha256sum -c findme-*.sha256'
-      - name: Diagnose bei Fehler annotieren
+      - name: Diagnose bei Fehler als Check veröffentlichen
         if: failure()
         shell: bash {0}
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          if [ -f build.log ] && grep -qE 'ERROR|failed to solve' build.log; then
-            grep -E 'ERROR|failed to solve|error:' build.log | head -5 | while IFS= read -r l; do echo "::error title=build::${l:0:800}"; done
-          fi
-          if [ -f smoke.log ]; then echo "::error title=smoke::$(tail -5 smoke.log | tr '\n' ' ' | cut -c1-900)"; fi
-          echo "::error title=ps::$(docker compose ps -a --format '{{.Service}} {{.State}} {{.Health}}' 2>&1 | tr '\n' ';' | cut -c1-900)"
-          for svc in backend web storage db; do
-            msg=$(docker compose logs --no-color --tail 12 "$svc" 2>&1 | tr '\n' ' ' | cut -c1-1500)
-            echo "::error title=log-$svc::$msg"
-          done
-          docker compose logs --no-color backend 2>&1 | grep -E 'ERROR|Caused by|APPLICATION FAILED' | head -3 | while IFS= read -r l; do echo "::error title=backend-error::${l:0:900}"; done
+          {
+            echo "## docker compose ps"; docker compose ps -a 2>&1
+            echo; echo "## build.log (Fehler)"; [ -f build.log ] && grep -nE 'ERROR|failed|error' build.log | tail -40
+            echo; echo "## smoke.log"; [ -f smoke.log ] && tail -40 smoke.log
+            for svc in backend web storage db backup; do
+              echo; echo "## logs $svc"; docker compose logs --no-color --tail 60 "$svc" 2>&1
+            done
+          } > diag.txt 2>&1
+          python3 - <<'PY'
+          import json, os
+          text = open('diag.txt', encoding='utf-8', errors='replace').read()
+          body = {"name": "diagnose-docker", "head_sha": os.environ["GITHUB_SHA"], "status": "completed",
+                  "conclusion": "neutral", "output": {"title": "Diagnose Docker-Job", "summary": "```\n" + text[-60000:] + "\n```"}}
+          json.dump(body, open('diag.json', 'w'))
+          PY
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/check-runs" --input diag.json > /dev/null || cat diag.txt | tail -50
       - name: Aufräumen
         if: always()
         run: docker compose down -v
