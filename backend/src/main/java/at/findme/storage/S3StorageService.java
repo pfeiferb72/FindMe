@@ -8,6 +8,8 @@ import org.slf4j.LoggerFactory;
 import at.findme.common.config.AppProperties;
 import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
 import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider;
+import software.amazon.awssdk.core.checksums.RequestChecksumCalculation;
+import software.amazon.awssdk.core.checksums.ResponseChecksumValidation;
 import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.http.urlconnection.UrlConnectionHttpClient;
 import software.amazon.awssdk.regions.Region;
@@ -40,6 +42,9 @@ public class S3StorageService implements StorageService {
                         AwsBasicCredentials.create(cfg.accessKey(), cfg.secretKey())))
                 .serviceConfiguration(S3Configuration.builder().pathStyleAccessEnabled(cfg.pathStyle()).build())
                 .httpClient(UrlConnectionHttpClient.builder().build())
+                // Kompatibilität mit S3-kompatiblen Diensten (MinIO u. a.): Prüfsummen nur, wo erforderlich
+                .requestChecksumCalculation(RequestChecksumCalculation.WHEN_REQUIRED)
+                .responseChecksumValidation(ResponseChecksumValidation.WHEN_REQUIRED)
                 .build();
         // MinIO ohne KMS unterstützt keine SSE-S3-Kopfzeilen; bei echtem S3 aktiv.
         this.useSse = !cfg.pathStyle();
