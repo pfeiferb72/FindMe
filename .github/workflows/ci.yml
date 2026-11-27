@@ -67,6 +67,15 @@ jobs:
               echo "::error title=$(basename "$f")::$msg"
             fi
           done
+      - name: Laufzeitfehler aus dem Log annotieren
+        if: failure()
+        working-directory: backend
+        run: |
+          grep -n -E 'Unerwarteter Fehler|^Caused by:|ERROR [0-9]+ ---' build.log | head -10 | while IFS= read -r line; do
+            ln="${line%%:*}"
+            ctx=$(sed -n "${ln},$((ln+4))p" build.log | tr '\n' ' ' | cut -c1-1200)
+            echo "::error title=log::${ctx}"
+          done
       - name: Sonstige Build-Fehler annotieren
         if: failure()
         working-directory: backend

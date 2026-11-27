@@ -26,8 +26,12 @@ public class AuditService {
                 targetId == null ? null : String.valueOf(targetId), truncate(reason, 1000), details);
     }
 
-    /** Sicherheitsereignis – unabhängig von der umgebenden Transaktion, damit Fehlversuche erhalten bleiben. */
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    /**
+     * Sicherheitsereignis. Läuft in der Transaktion des Aufrufers (Fremdschlüssel auf gerade
+     * angelegte Benutzer); Aufrufer mit Fehlversuchen verwenden {@code noRollbackFor}, damit
+     * der Eintrag trotz Fehlerantwort erhalten bleibt.
+     */
+    @Transactional
     public void security(Long userId, String eventType, String ipHash, String details) {
         jdbc.update("insert into security_events (user_id, event_type, ip_hash, details) values (?, ?, ?, ?)",
                 userId, eventType, ipHash, truncate(details, 1000));

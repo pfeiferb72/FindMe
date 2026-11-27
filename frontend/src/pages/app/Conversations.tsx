@@ -23,7 +23,7 @@ export function ConversationList() {
           ))}
         </div>
       </div>
-      {list.error && <Alert kind="error">{errorMessage(list.error)}</Alert>}
+      {list.error ? <Alert kind="error">{errorMessage(list.error)}</Alert> : null}
       {!list.data ? <Loading /> : list.data.length === 0 ? <p className="muted">{t('conv.empty')}</p> : (
         <ul className="list">
           {list.data.map((c) => (
