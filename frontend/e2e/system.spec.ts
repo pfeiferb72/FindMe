@@ -24,7 +24,9 @@ test('Finder-Nachricht kommt beim Eigentümer an', async ({ browser }) => {
   const finder = await finderCtx.newPage();
   await finder.goto(finderPath);
   await expect(finder.getByRole('heading', { name: 'Vielen Dank, dass du mich gefunden hast!' })).toBeVisible();
-  await finder.getByLabel('Deine Nachricht').fill('Browser-E2E: Dein Fahrrad steht beim Bahnhof.');
+  const text = `Browser-E2E ${Date.now()}: Dein Fahrrad steht beim Bahnhof.`;
+  const reply = `Danke, ich hole es ab! (${Date.now()})`;
+  await finder.getByLabel('Deine Nachricht').fill(text);
   await finder.getByRole('button', { name: 'Nachricht senden' }).click();
   await expect(finder.getByText('Deine Nachricht wurde gesendet!')).toBeVisible({ timeout: 20_000 });
   const resumeLink = await finder.getByLabel('Persönlicher Link').inputValue();
@@ -33,10 +35,10 @@ test('Finder-Nachricht kommt beim Eigentümer an', async ({ browser }) => {
   // Eigentümer sieht die Nachricht und antwortet
   await owner.goto('/app/conversations');
   await owner.getByRole('link', { name: 'Fahrrad' }).first().click();
-  await expect(owner.getByText('Browser-E2E: Dein Fahrrad steht beim Bahnhof.')).toBeVisible();
-  await owner.getByLabel('Nachricht schreiben …').fill('Danke, ich hole es ab!');
-  await owner.getByRole('button', { name: 'Senden' }).click();
-  await expect(owner.getByText('Danke, ich hole es ab!')).toBeVisible();
+  await expect(owner.locator('.bubble', { hasText: text })).toBeVisible();
+  await owner.getByLabel('Nachricht schreiben …').fill(reply);
+  await owner.getByRole('button', { name: 'Senden', exact: true }).click();
+  await expect(owner.locator('.bubble', { hasText: reply })).toBeVisible();
 
   // Dritter Browser ohne Link: kein Zugriff; mit persönlichem Link: Antwort sichtbar
   const otherCtx = await browser.newContext();
@@ -45,5 +47,5 @@ test('Finder-Nachricht kommt beim Eigentümer an', async ({ browser }) => {
   await other.goto(conversationPath);
   await expect(other.getByRole('heading', { name: 'Kein Zugriff auf diese Konversation.' })).toBeVisible();
   await other.goto(conversationPath + new URL(resumeLink).hash);
-  await expect(other.getByText('Danke, ich hole es ab!')).toBeVisible();
+  await expect(other.locator('.bubble', { hasText: reply })).toBeVisible();
 });
