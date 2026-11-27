@@ -1,0 +1,32 @@
+# Beispiel: vorgelagerter TLS-Terminator (SEC01 – ausschließlich HTTPS).
+# Zertifikate z. B. über certbot/Let's Encrypt nach /etc/letsencrypt.
+# In docker-compose.prod.yml als zusätzlichen Dienst „edge“ einbinden.
+
+server {
+    listen 80;
+    server_name findme.example;
+    location /.well-known/acme-challenge/ { root /var/www/certbot; }
+    location / { return 301 https://$host$request_uri; }
+}
+
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name findme.example;
+
+    ssl_certificate     /etc/letsencrypt/live/findme.example/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/findme.example/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_prefer_server_ciphers off;
+    ssl_session_cache shared:SSL:10m;
+
+    add_header Strict-Transport-Security "max-age=63072000; includeSubDomains; preload" always;
+    client_max_body_size 13m;
+
+    location / {
+        proxy_pass http://web:8080;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto https;
+    }
+}
