@@ -1,0 +1,14 @@
+# Entwicklung: Datenbank und Object Storage für ein lokal gestartetes Backend freigeben.
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d db storage mailpit
+services:
+  db:
+    ports:
+      - "127.0.0.1:5432:5432"
+  storage:
+    ports:
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
+  mailpit:
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "8025:8025"
