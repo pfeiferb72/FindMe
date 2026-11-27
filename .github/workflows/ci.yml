@@ -104,12 +104,18 @@ jobs:
           node-version: '22'
           cache: npm
           cache-dependency-path: frontend/package-lock.json
-      - working-directory: frontend
+      - name: Typprüfung, Unit-Tests, Build
+        working-directory: frontend
         run: |
           npm ci
           npm run typecheck
           npm test
           npm run build
+      - name: Browser-Tests der Oberfläche (Playwright, mobil und Desktop)
+        working-directory: frontend
+        run: |
+          npx playwright install --with-deps chromium
+          npx playwright test
 
   docker:
     name: Docker Compose – Build und Rauchtest
@@ -117,16 +123,29 @@ jobs:
     needs: [backend, frontend]
     steps:
       - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
       - name: Konfiguration
         run: cp .env.example .env
       - name: Images bauen
         run: |
           set -o pipefail
-          docker compose build --progress plain 2>&1 | tee build.log
+          docker compose --progress plain build 2>&1 | tee build.log
       - name: System starten
         run: docker compose up -d --wait --wait-timeout 300
       - name: Rauchtest
         run: bash deploy/smoke-test.sh 2>&1 | tee smoke.log; exit ${PIPESTATUS[0]}
+      - name: Browser-Ende-zu-Ende gegen das Gesamtsystem
+        working-directory: frontend
+        env:
+          E2E_BASE_URL: http://localhost:8088
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npx playwright test e2e/system.spec.ts --project=desktop 2>&1 | tee ../e2e.log; exit ${PIPESTATUS[0]}
       - name: Datensicherung prüfen
         run: |
           docker compose exec -T backup /usr/local/bin/backup.sh
@@ -139,8 +158,9 @@ jobs:
         run: |
           {
             echo "## docker compose ps"; docker compose ps -a 2>&1
-            echo; echo "## build.log (Fehler)"; [ -f build.log ] && grep -nE 'ERROR|failed|error' build.log | tail -40
+            echo; echo "## build.log (Ende)"; [ -f build.log ] && grep -nE 'ERROR|failed|error' build.log | tail -30; [ -f build.log ] && tail -25 build.log
             echo; echo "## smoke.log"; [ -f smoke.log ] && tail -40 smoke.log
+            echo; echo "## e2e.log"; [ -f e2e.log ] && tail -60 e2e.log
             for svc in backend web storage db backup; do
               echo; echo "## logs $svc"; docker compose logs --no-color --tail 60 "$svc" 2>&1
             done
