@@ -112,12 +112,32 @@ jobs:
           npm run build
 
   docker:
-    name: Docker-Images bauen
+    name: Docker Compose – Build und Rauchtest
     runs-on: ubuntu-latest
     needs: [backend, frontend]
     steps:
       - uses: actions/checkout@v5
-      - name: Compose-Build
+      - name: Konfiguration
+        run: cp .env.example .env
+      - name: Images bauen
+        run: docker compose build
+      - name: System starten
+        run: docker compose up -d
+      - name: Rauchtest
+        run: bash deploy/smoke-test.sh
+      - name: Logs bei Fehler annotieren
+        if: failure()
         run: |
-          cp .env.example .env
-          docker compose build
+          docker compose ps
+          docker compose logs --no-color backend web storage > compose.log 2>&1 || true
+          grep -E 'ERROR|Exception|Caused by|emerg|denied' compose.log | head -10 | while IFS= read -r line; do
+            echo "::error title=compose::${line:0:800}"
+          done
+          tail -40 compose.log
+      - name: Datensicherung prüfen
+        run: |
+          docker compose exec -T backup /usr/local/bin/backup.sh
+          docker compose exec -T backup sh -c 'ls -l /backups && cd /backups && sha256sum -c findme-*.sha256'
+      - name: Aufräumen
+        if: always()
+        run: docker compose down -v
