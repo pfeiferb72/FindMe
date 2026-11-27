@@ -8,6 +8,7 @@ import org.slf4j.LoggerFactory;
 import at.findme.common.config.AppProperties;
 import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
 import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider;
+import software.amazon.awssdk.core.exception.SdkException;
 import software.amazon.awssdk.core.checksums.RequestChecksumCalculation;
 import software.amazon.awssdk.core.checksums.ResponseChecksumValidation;
 import software.amazon.awssdk.core.sync.RequestBody;
@@ -24,7 +25,7 @@ import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 import software.amazon.awssdk.services.s3.model.S3Exception;
 import software.amazon.awssdk.services.s3.model.ServerSideEncryption;
 
-/** S3-kompatibler Object Storage (z. B. MinIO, AWS S3, Hetzner, IONOS – Hosting in der EU). */
+/** S3-kompatibler Object Storage (z. B. Versity S3 Gateway, Ceph, AWS S3, Hetzner, IONOS – Hosting in der EU). */
 public class S3StorageService implements StorageService {
 
     private static final Logger log = LoggerFactory.getLogger(S3StorageService.class);
@@ -42,31 +43,50 @@ public class S3StorageService implements StorageService {
                         AwsBasicCredentials.create(cfg.accessKey(), cfg.secretKey())))
                 .serviceConfiguration(S3Configuration.builder().pathStyleAccessEnabled(cfg.pathStyle()).build())
                 .httpClient(UrlConnectionHttpClient.builder().build())
-                // Kompatibilität mit S3-kompatiblen Diensten (MinIO u. a.): Prüfsummen nur, wo erforderlich
+                // Kompatibilität mit S3-kompatiblen Diensten (Gateways, Ceph u. a.): Prüfsummen nur, wo erforderlich
                 .requestChecksumCalculation(RequestChecksumCalculation.WHEN_REQUIRED)
                 .responseChecksumValidation(ResponseChecksumValidation.WHEN_REQUIRED)
                 .build();
-        // MinIO ohne KMS unterstützt keine SSE-S3-Kopfzeilen; bei echtem S3 aktiv.
+        // Selbst betriebene Gateways (Path-Style) unterstützen meist keine SSE-S3-Kopfzeilen; bei Cloud-S3 aktiv.
         this.useSse = !cfg.pathStyle();
         if (cfg.createBucket()) {
             ensureBucket();
         }
     }
 
+    /** Legt den Bucket an, falls er fehlt. Wartet beim Start bis zu 90 s auf den Speicherdienst. */
     private void ensureBucket() {
-        try {
-            client.headBucket(HeadBucketRequest.builder().bucket(bucket).build());
-        } catch (NoSuchBucketException e) {
-            client.createBucket(CreateBucketRequest.builder().bucket(bucket).build());
-            log.info("Bucket {} angelegt", bucket);
-        } catch (S3Exception e) {
-            if (e.statusCode() == 404) {
-                client.createBucket(CreateBucketRequest.builder().bucket(bucket).build());
-                log.info("Bucket {} angelegt", bucket);
-            } else {
-                log.warn("Bucket {} konnte nicht geprüft werden: {}", bucket, e.getMessage());
+        for (int attempt = 1; ; attempt++) {
+            try {
+                try {
+                    client.headBucket(HeadBucketRequest.builder().bucket(bucket).build());
+                } catch (NoSuchBucketException e) {
+                    create();
+                } catch (S3Exception e) {
+                    if (e.statusCode() != 404) {
+                        throw e;
+                    }
+                    create();
+                }
+                return;
+            } catch (SdkException e) {
+                if (attempt >= 30) {
+                    log.warn("Bucket {} konnte nicht geprüft werden: {}", bucket, e.getMessage());
+                    return;
+                }
+                try {
+                    Thread.sleep(3000);
+                } catch (InterruptedException ie) {
+                    Thread.currentThread().interrupt();
+                    return;
+                }
             }
         }
+    }
+
+    private void create() {
+        client.createBucket(CreateBucketRequest.builder().bucket(bucket).build());
+        log.info("Bucket {} angelegt", bucket);
     }
 
     @Override

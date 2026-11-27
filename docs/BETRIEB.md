@@ -5,7 +5,7 @@
 - Linux-Server (Hosting in der EU), Docker Engine ≥ 24 mit Compose-Plugin
 - DNS-Eintrag für die öffentliche Domain, TLS-Zertifikat (z. B. Let's Encrypt)
 - SMTP-Zugang für den E-Mail-Versand
-- Optional externer S3-kompatibler Object Storage (sonst MinIO im Compose-Verbund)
+- Optional externer S3-kompatibler Object Storage (sonst Versity S3 Gateway im Compose-Verbund)
 
 ## Installation
 
@@ -31,7 +31,7 @@ Nach dem Start: `docker compose ps` (alle Dienste *healthy*), danach `bash deplo
 | `FINDME_ENCRYPTION_KEY` | 32 Byte Base64, verschlüsselt TOTP-Geheimnisse (AES-256-GCM). **Nicht verlieren und nicht ändern** – sonst müssen alle Benutzer 2FA neu einrichten. |
 | `FINDME_HMAC_SECRET` | ≥ 32 Byte, signiert Bot-Schutz-Aufgaben und pseudonymisiert IP-Adressen. |
 | `POSTGRES_*` | Datenbank. |
-| `MINIO_ROOT_*`, `FINDME_S3_*` | Object Storage. Für externen S3: `FINDME_S3_ENDPOINT`, `FINDME_S3_PATH_STYLE=false`, Zugangsdaten; dann serverseitige Verschlüsselung (SSE-S3) aktiv. |
+| `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `FINDME_S3_*` | Object Storage. Für externen S3: `FINDME_S3_ENDPOINT`, `FINDME_S3_PATH_STYLE=false`, Zugangsdaten; dann serverseitige Verschlüsselung (SSE-S3) aktiv. |
 | `FINDME_SMTP_*`, `FINDME_MAIL_FROM` | E-Mail-Versand (STARTTLS/Auth aktivieren). |
 | `FINDME_ADMIN_EMAIL`, `FINDME_ADMIN_PASSWORD` | Erster Administrator (wird nur angelegt, wenn noch keiner existiert). Nach der ersten Anmeldung im Portal 2FA einrichten, ab- und wieder anmelden. |
 | `ADMIN_ALLOW` | IP-Bereich für `/admin/` und `/api/admin/`, z. B. `10.0.0.0/8` (Standard `all`). |

@@ -13,7 +13,7 @@ Browser (Finder, Eigentümer, Administration)
   ┌──────────────────────────────┐      ┌────────────┐
   │ Spring Boot (modularer       │─────▶│ PostgreSQL │  Daten, Sitzungen (Spring Session JDBC)
   │ Monolith, Java 21)           │      └────────────┘
-  │  Management-Port 8081:       │─────▶ S3/MinIO     Bilder (bereinigt, ohne Metadaten)
+  │  Management-Port 8081:       │─────▶ S3-Gateway     Bilder (bereinigt, ohne Metadaten)
   │  Health, Prometheus          │─────▶ SMTP         E-Mail-Benachrichtigungen
   └──────────────────────────────┘
 ```

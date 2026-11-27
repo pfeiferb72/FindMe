@@ -13,7 +13,7 @@ in einer Konversation freigibt.
 | Backend | Java 21, Spring Boot 3.5 (modularer Monolith), Spring Security, Spring Data JPA, Flyway |
 | Datenbank | PostgreSQL 16 |
 | Frontend | React 19 + TypeScript (Vite), responsive Web-App/PWA, Deutsch und Englisch |
-| Dateien | S3-kompatibler Object Storage (MinIO im Demosystem) |
+| Dateien | S3-kompatibler Object Storage (Versity S3 Gateway im Demosystem) |
 | QR/PDF | ZXing, Apache PDFBox (Vektor-PDF, A4-Bögen) |
 | Betrieb | Docker Compose, Nginx, Spring Boot Actuator/Prometheus, verschlüsselte Backups |
 

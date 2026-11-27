@@ -13,7 +13,7 @@
 ## Umfang
 
 1. **Datenbank** – `pg_dump` im Custom-Format (alle Tabellen inkl. Sitzungen, Einstellungen, Vorlagen).
-2. **Object Storage** – Archiv des MinIO-Datenvolumes (Bilder). Bei externem S3: Versionierung und
+2. **Object Storage** – Archiv des Datenvolumes des S3-Gateways (Bilder). Bei externem S3: Versionierung und
    anbieterseitige Replikation aktivieren.
 3. **Konfiguration** – `.env` getrennt und sicher aufbewahren (enthält `FINDME_ENCRYPTION_KEY`; ohne diesen
    Schlüssel sind 2FA-Geheimnisse nicht entschlüsselbar).

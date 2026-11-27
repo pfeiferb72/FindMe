@@ -37,7 +37,7 @@ sich mit `mvn license:aggregate-third-party-report` bzw. `npx license-checker --
 | Eclipse Temurin JRE 21 | GPL-2.0 mit Classpath Exception |
 | PostgreSQL 16 | PostgreSQL License |
 | Nginx | BSD-2-Clause |
-| MinIO | AGPL-3.0 (nur unverändert als separater Dienst genutzt; für Produktion ggf. durch einen S3-Dienst eines EU-Anbieters ersetzen) |
+| Versity S3 Gateway | Apache-2.0 |
 | Mailpit (nur Test) | MIT |
 | Node.js (nur Build) | MIT |
 
