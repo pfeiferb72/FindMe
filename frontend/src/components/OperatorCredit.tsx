@@ -4,7 +4,7 @@ import { useI18n } from '../lib/i18n';
 export const OPERATOR = {
   name: 'HNP DataTech Consulting GmbH',
   url: 'https://hnp-datatech.at',
-  logo: '/brand/hnp-datatech-logo.svg',
+  logo: '/brand/hnp-datatech-logo.png',
 };
 
 export function OperatorCredit({ compact = false, dark = false }: { compact?: boolean; dark?: boolean }) {

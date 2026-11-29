@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 48" role="img" aria-label="HNP DataTech Consulting GmbH">
-  <!-- Platzhalter-Wortmarke. Durch das offizielle Logo ersetzen (gleicher Dateiname, SVG oder PNG anpassen). -->
-  <rect x="0" y="4" width="40" height="40" rx="8" fill="#1f2937"/>
-  <text x="20" y="31" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif" font-size="15" font-weight="800" fill="#ffffff">HNP</text>
-  <text x="50" y="23" font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif" font-size="17" font-weight="700" fill="#1f2937">DataTech</text>
-  <text x="50" y="40" font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif" font-size="11.5" fill="#4b5563">Consulting GmbH</text>
-</svg>

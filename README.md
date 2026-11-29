@@ -51,9 +51,9 @@ Ein automatischer Rauchtest des laufenden Systems: `bash deploy/smoke-test.sh`.
 ## Logo des Betreibers
 
 Das Logo der HNP DataTech Consulting GmbH wird in Fußzeile, Benutzerportal und Administration angezeigt und
-verlinkt auf https://hnp-datatech.at. Die Datei liegt unter `frontend/public/brand/hnp-datatech-logo.svg`
-(derzeit eine Wortmarke als Platzhalter) und kann durch das offizielle Logo mit gleichem Namen ersetzt werden.
-Bei einem anderen Dateiformat den Pfad in `frontend/src/components/OperatorCredit.tsx` anpassen.
+verlinkt auf https://hnp-datatech.at. Die Datei liegt unter `frontend/public/brand/hnp-datatech-logo.png`
+(offizielles Logo, transparenter Hintergrund). Für ein neues Logo die Datei gleichen Namens ersetzen; bei einem
+anderen Dateiformat den Pfad in `frontend/src/components/OperatorCredit.tsx` anpassen.
 
 ## Projektstruktur
 
