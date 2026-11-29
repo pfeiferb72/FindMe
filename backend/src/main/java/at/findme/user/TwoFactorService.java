@@ -56,7 +56,7 @@ public class TwoFactorService {
         byte[] secret = Totp.newSecret();
         user.setTotpSecretEnc(cipher.encrypt(secret));
         String b32 = Base32.encode(secret);
-        String uri = Totp.otpauthUri("FindMe", user.getEmail(), b32);
+        String uri = Totp.otpauthUri("FindMe & ContactMe", user.getEmail(), b32);
         return new SetupResponse(b32, uri, qrImages.pngDataUrl(uri, 240));
     }
 

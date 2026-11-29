@@ -1,4 +1,4 @@
-/* FindMe – barrierearmes, responsives Basis-Design (Ziel WCAG 2.2 AA) */
+/* FindMe & ContactMe – barrierearmes, responsives Basis-Design (Ziel WCAG 2.2 AA) */
 :root {
   --brand: #0f766e;
   --brand-dark: #115e59;
@@ -186,6 +186,15 @@ tr.clickable:hover td { background: #f9fafb; }
 .admin-nav a.active, .admin-nav a:hover { background: #1f2937; color: #fff; }
 .admin-main { padding: 20px; min-width: 0; }
 @media (max-width: 800px) { .admin-layout { grid-template-columns: 1fr; } .admin-nav { display: flex; flex-wrap: wrap; gap: 4px; } .admin-nav .logo { width: 100%; } }
+
+/* Betreiberhinweis HNP DataTech Consulting GmbH */
+.operator { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 12px; font-size: 0.8rem; color: var(--muted); }
+.operator-link { display: inline-flex; border-radius: 6px; }
+.operator-logo { height: 32px; width: auto; display: block; }
+.operator.compact .operator-logo { height: 24px; }
+.operator.dark { justify-content: flex-start; color: #9ca3af; margin-top: 24px; }
+.operator.dark .operator-link { background: #fff; padding: 4px 6px; }
+.app-footer { padding-top: 8px; padding-bottom: 32px; }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 @media print { .topbar, .nav, .btn { display: none !important; } }

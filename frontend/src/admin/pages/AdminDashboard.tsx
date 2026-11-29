@@ -23,7 +23,7 @@ export default function AdminDashboard() {
   const month = (m: string) => MONTHS[Number(m.substring(5, 7)) - 1] ?? m;
   return (
     <>
-      <h1>FindMe Administration</h1>
+      <h1>FindMe &amp; ContactMe Administration</h1>
       <div className="grid tiles" style={{ marginBottom: 16 }}>
         {tiles.map(([n, l]) => <div className="tile" key={l}><div className="num">{n.toLocaleString('de-AT')}</div><div className="lbl">{l}</div></div>)}
       </div>

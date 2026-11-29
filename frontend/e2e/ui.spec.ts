@@ -55,6 +55,7 @@ test('Finder schreibt ohne Registrierung und erhält einen persönlichen Link', 
   await expect(p.getByRole('heading', { name: 'Vielen Dank, dass du mich gefunden hast!' })).toBeVisible();
   await expect(p.getByText('Als verloren gemeldet')).toBeVisible();
   await expect(p.getByText('20 € Finderlohn')).toBeVisible();
+  await expect(p.getByRole('link', { name: 'HNP DataTech Consulting GmbH' })).toHaveAttribute('href', 'https://hnp-datatech.at');
   await p.getByLabel('Deine Nachricht').fill('Liegt im Büro.');
   await p.getByRole('button', { name: 'Nachricht senden' }).click();
 
@@ -87,7 +88,7 @@ test('Unaktivierter Vorratscode führt zur Aktivierung', async ({ page: p }) => 
     'GET /api/public/f/Stock5678901234567890ab': (r) => r.fulfill({ json: { state: 'UNASSIGNED', itemType: 'FINDME', hasPhoto: false, powDifficulty: 0, preview: false } }),
   });
   await p.goto('/f/Stock5678901234567890ab');
-  await expect(p.getByText('Dieser FindMe-Aufkleber ist noch nicht aktiviert.')).toBeVisible();
+  await expect(p.getByText('Dieser Aufkleber ist noch nicht aktiviert.')).toBeVisible();
   await expect(p.getByRole('link', { name: 'Aufkleber aktivieren' })).toHaveAttribute('href', '/app/activate?token=Stock5678901234567890ab');
 });
 
@@ -157,7 +158,8 @@ test('Administration verlangt den zweiten Faktor', async ({ page: p }) => {
   await expect(p.getByRole('heading', { name: 'Zwei-Faktor-Bestätigung' })).toBeVisible();
   await p.getByLabel('Code').fill('123456');
   await p.getByRole('button', { name: 'Bestätigen' }).click();
-  await expect(p.getByRole('heading', { name: 'FindMe Administration' })).toBeVisible();
+  await expect(p.getByRole('heading', { name: 'FindMe & ContactMe Administration' })).toBeVisible();
+  await expect(p.getByRole('img', { name: 'HNP DataTech Consulting GmbH' })).toBeVisible();
   await expect(p.getByText(/^1[.\u202f\u00a0 ]?248$/)).toBeVisible();
   await expect(p.getByText('Offene Missbrauchsmeldungen')).toBeVisible();
 });

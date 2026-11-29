@@ -8,7 +8,7 @@ describe('Mehrsprachigkeit', () => {
   });
 
   it('fällt auf Deutsch und dann auf den Schlüssel zurück', () => {
-    expect(translate('en', 'app.name')).toBe('FindMe');
+    expect(translate('en', 'app.name')).toBe('FindMe & ContactMe');
     expect(translate('en', 'gibt.es.nicht')).toBe('gibt.es.nicht');
   });
 

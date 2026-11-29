@@ -18,6 +18,7 @@ import at.findme.common.crypto.SecretCipher;
 import at.findme.common.crypto.Tokens;
 import at.findme.common.ratelimit.RateLimiter;
 import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.info.Contact;
 import io.swagger.v3.oas.models.info.Info;
 import io.swagger.v3.oas.models.info.License;
 
@@ -91,10 +92,11 @@ public class AppConfig {
     @Bean
     public OpenAPI findMeOpenApi() {
         return new OpenAPI().info(new Info()
-                .title("FindMe REST-API")
+                .title("FindMe & ContactMe REST-API")
                 .version("1.0")
                 .description("QR-Code-basierte Plattform zur anonymen Kontaktaufnahme und Rückgabe verlorener Gegenstände. "
                         + "Schreibende Aufrufe benötigen das CSRF-Token (Cookie XSRF-TOKEN → Header X-XSRF-TOKEN).")
+                .contact(new Contact().name("HNP DataTech Consulting GmbH").url("https://hnp-datatech.at"))
                 .license(new License().name("Proprietär")));
     }
 

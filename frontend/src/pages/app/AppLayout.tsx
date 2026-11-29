@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../../api/client';
+import { OperatorCredit } from '../../components/OperatorCredit';
 import { LangSwitch } from '../../components/ui';
 import { useAuth } from '../../lib/auth';
 import { useI18n } from '../../lib/i18n';
@@ -35,7 +36,7 @@ export default function AppLayout() {
       <a href="#main" className="skip-link">Zum Inhalt</a>
       <div className="topbar">
         <div className="container">
-          <NavLink to="/app" className="logo">FindMe</NavLink>
+          <NavLink to="/app" className="logo">{t('app.name')}</NavLink>
           <nav className="nav" aria-label="Hauptnavigation">
             {links.map(([to, key]) => (
               <NavLink key={to} to={to} end={to === '/app'} className={({ isActive }) => (isActive ? 'active' : '')}>
@@ -52,6 +53,9 @@ export default function AppLayout() {
       <main id="main" className="container">
         <Outlet />
       </main>
+      <footer className="container app-footer">
+        <OperatorCredit compact />
+      </footer>
     </>
   );
 }

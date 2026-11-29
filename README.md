@@ -1,4 +1,6 @@
-# FindMe
+# FindMe & ContactMe
+
+Ein Angebot der **[HNP DataTech Consulting GmbH](https://hnp-datatech.at)**.
 
 **QR-Code-basierte Plattform zur anonymen Kontaktaufnahme und Rückgabe verlorener Gegenstände.**
 *Verloren. Gefunden. Verbunden. – Scan. Connect. Return.*
@@ -45,6 +47,13 @@ Der Demo-Eigentümer besitzt fünf Gegenstände (Schlüsselbund *verloren*, MacB
 im Portal bei einem Gegenstand die QR-URL öffnen – am besten in einem privaten Browserfenster.
 
 Ein automatischer Rauchtest des laufenden Systems: `bash deploy/smoke-test.sh`.
+
+## Logo des Betreibers
+
+Das Logo der HNP DataTech Consulting GmbH wird in Fußzeile, Benutzerportal und Administration angezeigt und
+verlinkt auf https://hnp-datatech.at. Die Datei liegt unter `frontend/public/brand/hnp-datatech-logo.svg`
+(derzeit eine Wortmarke als Platzhalter) und kann durch das offizielle Logo mit gleichem Namen ersetzt werden.
+Bei einem anderen Dateiformat den Pfad in `frontend/src/components/OperatorCredit.tsx` anpassen.
 
 ## Projektstruktur
 

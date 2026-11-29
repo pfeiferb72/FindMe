@@ -307,7 +307,8 @@ public class ConversationService {
         } else if (c.getFinderEmail() != null && c.getFinderEmailVerifiedAt() != null
                 && (c.getFinderNotifiedAt() == null || c.getFinderNotifiedAt().isBefore(now.minus(NOTIFY_THROTTLE)))) {
             c.setFinderNotifiedAt(now);
-            String finderItemName = item != null && item.isShowName() ? itemName : "FindMe";
+            String finderItemName = item != null && item.isShowName() ? itemName
+                    : item != null && item.getItemType() == at.findme.item.ItemType.CONTACTME ? "ContactMe" : "FindMe";
             mail.sendTemplate(c.getFinderEmail(), "NEW_MESSAGE", c.getFinderLanguage(),
                     Map.of("item", finderItemName, "link", props.baseUrl() + "/c/" + c.getPublicId()));
         }
@@ -345,7 +346,7 @@ public class ConversationService {
                     Map.of("item", itemName, "link", props.baseUrl() + "/app/conversations/" + c.getId()));
         } else if (c.getFinderEmail() != null && c.getFinderEmailVerifiedAt() != null) {
             mail.sendTemplate(c.getFinderEmail(), "CONTACT_SHARED", c.getFinderLanguage(),
-                    Map.of("item", "FindMe", "link", props.baseUrl() + "/c/" + c.getPublicId()));
+                    Map.of("item", "FindMe & ContactMe", "link", props.baseUrl() + "/c/" + c.getPublicId()));
         }
         return new ShareDto(s.getId(), s.getParty(), s.getSharedName(), s.getSharedEmail(), s.getSharedPhone(),
                 s.getCreatedAt(), true);

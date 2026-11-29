@@ -27,7 +27,7 @@ done
 
 step "Statische Auslieferung (Finder/Portal und Administration)"
 curl -fsS "$BASE/" | grep -q '<div id="root">' || fail "index.html fehlt"
-curl -fsS "$BASE/admin/" | grep -q 'FindMe Administration' || fail "admin.html fehlt"
+curl -fsS "$BASE/admin/" | grep -q 'ContactMe Administration' || fail "admin.html fehlt"
 curl -fsSI "$BASE/" | grep -qi 'content-security-policy' || fail "CSP-Header fehlt"
 
 step "Anmeldung Demo-Eigentümer"

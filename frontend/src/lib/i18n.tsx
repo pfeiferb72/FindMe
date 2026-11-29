@@ -5,7 +5,8 @@ export type Lang = 'de' | 'en';
 type Dict = Record<string, string>;
 
 const de: Dict = {
-  'app.name': 'FindMe',
+  'app.name': 'FindMe & ContactMe',
+  'operator.by': 'Ein Angebot der',
   'app.claim': 'Verloren. Gefunden. Verbunden.',
   'app.claim2': 'Scan. Connect. Return.',
   'common.save': 'Speichern',
@@ -99,7 +100,7 @@ const de: Dict = {
   'finder.category': 'Kategorie',
   'finder.notFound': 'Dieser Code ist uns nicht bekannt.',
   'finder.inactive': 'Über diesen Code ist derzeit keine Kontaktaufnahme möglich.',
-  'finder.unassigned': 'Dieser FindMe-Aufkleber ist noch nicht aktiviert.',
+  'finder.unassigned': 'Dieser Aufkleber ist noch nicht aktiviert.',
   'finder.unassignedText': 'Gehört er dir? Melde dich an und aktiviere ihn mit dem beiliegenden Aktivierungsschlüssel.',
   'finder.activate': 'Aufkleber aktivieren',
   'finder.existing': 'Du hast über diesen Code bereits eine Konversation begonnen.',
@@ -147,7 +148,7 @@ const de: Dict = {
   'report.PRIVACY': 'Verletzung der Privatsphäre',
   'report.OTHER': 'Sonstiges',
   'report.submit': 'Meldung senden',
-  'report.done': 'Danke. Die Meldung wurde an das FindMe-Team übermittelt.',
+  'report.done': 'Danke. Die Meldung wurde an das FindMe & ContactMe-Team übermittelt.',
 
   'resume.success': 'Deine Nachricht wurde gesendet!',
   'resume.text': 'Speichere diesen persönlichen Link, um die Antwort später – auch auf einem anderen Gerät – abzurufen. Wer den Link kennt, kann die Konversation lesen.',
@@ -165,7 +166,7 @@ const de: Dict = {
   'verifyFinder.done': 'Danke! Deine E-Mail-Adresse ist bestätigt. Du kannst deinen Zugang damit künftig wiederherstellen.',
 
   'auth.login': 'Anmelden',
-  'auth.loginTitle': 'Bei FindMe anmelden',
+  'auth.loginTitle': 'Bei FindMe & ContactMe anmelden',
   'auth.register': 'Registrieren',
   'auth.registerTitle': 'Konto erstellen',
   'auth.passwordRepeat': 'Passwort wiederholen',
@@ -322,6 +323,7 @@ const de: Dict = {
 
 const en: Dict = {
   'app.claim': 'Lost. Found. Connected.',
+  'operator.by': 'A service by',
   'common.save': 'Save',
   'common.saved': 'Saved',
   'common.cancel': 'Cancel',
@@ -408,7 +410,7 @@ const en: Dict = {
   'finder.category': 'Category',
   'finder.notFound': 'We do not know this code.',
   'finder.inactive': 'This code currently cannot be used to get in touch.',
-  'finder.unassigned': 'This FindMe sticker has not been activated yet.',
+  'finder.unassigned': 'This sticker has not been activated yet.',
   'finder.unassignedText': 'Is it yours? Sign in and activate it with the enclosed activation key.',
   'finder.activate': 'Activate sticker',
   'finder.existing': 'You already started a conversation via this code.',
@@ -453,7 +455,7 @@ const en: Dict = {
   'report.PRIVACY': 'Privacy violation',
   'report.OTHER': 'Other',
   'report.submit': 'Send report',
-  'report.done': 'Thank you. The report has been sent to the FindMe team.',
+  'report.done': 'Thank you. The report has been sent to the FindMe & ContactMe team.',
   'resume.success': 'Your message has been sent!',
   'resume.text': 'Save this personal link to read the reply later – also on another device. Anyone with the link can read the conversation.',
   'resume.link': 'Personal link',
@@ -469,7 +471,7 @@ const en: Dict = {
   'recover.done': 'If confirmed conversations exist for this address, we have sent you new links.',
   'verifyFinder.done': 'Thank you! Your email address is confirmed. You can use it to recover your access in future.',
   'auth.login': 'Sign in',
-  'auth.loginTitle': 'Sign in to FindMe',
+  'auth.loginTitle': 'Sign in to FindMe & ContactMe',
   'auth.register': 'Sign up',
   'auth.registerTitle': 'Create account',
   'auth.passwordRepeat': 'Repeat password',

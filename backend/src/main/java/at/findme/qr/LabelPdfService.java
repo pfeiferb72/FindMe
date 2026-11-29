@@ -96,8 +96,8 @@ public class LabelPdfService {
     private static PDDocument newDocument() {
         PDDocument doc = new PDDocument();
         PDDocumentInformation info = new PDDocumentInformation();
-        info.setTitle("FindMe Etiketten");
-        info.setProducer("FindMe");
+        info.setTitle("FindMe & ContactMe Etiketten");
+        info.setProducer("FindMe & ContactMe – HNP DataTech Consulting GmbH");
         doc.setDocumentInformation(info);
         return doc;
     }

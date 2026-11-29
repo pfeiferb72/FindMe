@@ -123,7 +123,7 @@ export default function FinderPage() {
   };
 
   if (notFound) {
-    return <FinderLayout><div className="card"><h1>{t('finder.notFound')}</h1><Link to="/">FindMe</Link></div></FinderLayout>;
+    return <FinderLayout><div className="card"><h1>{t('finder.notFound')}</h1><Link to="/">{t('app.name')}</Link></div></FinderLayout>;
   }
   if (loadError) {
     return <FinderLayout><Alert kind="error">{loadError}</Alert></FinderLayout>;

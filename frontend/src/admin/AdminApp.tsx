@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { BrowserRouter, Navigate, NavLink, Outlet, Route, Routes, useNavigate } from 'react-router-dom';
+import { OperatorCredit } from '../components/OperatorCredit';
 import { Alert, Loading } from '../components/ui';
 import { AuthProvider, useAuth } from '../lib/auth';
 import { I18nProvider } from '../lib/i18n';
@@ -24,9 +25,10 @@ function AdminLogin() {
   return (
     <main className="container narrow">
       <div className="card" style={{ marginTop: 40 }}>
-        <h1>FindMe Administration</h1>
+        <h1>FindMe &amp; ContactMe Administration</h1>
         <p className="muted small">Zugang nur für berechtigte Betreiberinnen und Betreiber. Zwei-Faktor-Authentifizierung ist verpflichtend.</p>
         <LoginForm onSuccess={(s) => { setSession(s); navigate('/', { replace: true }); }} />
+        <OperatorCredit compact />
       </div>
     </main>
   );
@@ -86,7 +88,7 @@ function AdminLayout() {
   return (
     <div className="admin-layout">
       <nav className="admin-nav" aria-label="Administration">
-        <span className="logo">FindMe Admin</span>
+        <span className="logo">FindMe &amp; ContactMe<br /><span className="small">Administration</span></span>
         {links.filter(([, , adminOnly]) => isAdmin || !adminOnly).map(([to, label]) => (
           <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => (isActive ? 'active' : '')}>{label}</NavLink>
         ))}
@@ -94,6 +96,7 @@ function AdminLayout() {
           <div className="muted" style={{ color: '#9ca3af' }}>{session?.email}</div>
           <button type="button" className="btn ghost small" style={{ color: '#e5e7eb', marginTop: 8 }} onClick={() => void logout()}>Abmelden</button>
         </div>
+        <OperatorCredit compact dark />
       </nav>
       <main className="admin-main" id="main">
         <Outlet />
