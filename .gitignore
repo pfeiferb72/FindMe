@@ -1,0 +1,20 @@
+# Build
+backend/target/
+backend/data/
+frontend/node_modules/
+frontend/dist/
+frontend/coverage/
+*.log
+
+# Umgebung / Geheimnisse
+.env
+*.env.local
+deploy/backups/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+.DS_Store
+frontend/test-results/
+frontend/playwright-report/

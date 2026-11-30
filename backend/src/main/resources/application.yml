@@ -1,0 +1,111 @@
+spring:
+  application:
+    name: findme
+  datasource:
+    url: ${FINDME_DB_URL:jdbc:postgresql://localhost:5432/findme}
+    username: ${FINDME_DB_USER:findme}
+    password: ${FINDME_DB_PASSWORD:findme}
+    hikari:
+      maximum-pool-size: ${FINDME_DB_POOL:20}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  session:
+    jdbc:
+      initialize-schema: never
+      cleanup-cron: "0 */10 * * * *"
+  servlet:
+    multipart:
+      max-file-size: 12MB
+      max-request-size: 13MB
+  mail:
+    host: ${FINDME_SMTP_HOST:localhost}
+    port: ${FINDME_SMTP_PORT:1025}
+    username: ${FINDME_SMTP_USER:}
+    password: ${FINDME_SMTP_PASSWORD:}
+    properties:
+      mail.smtp.auth: ${FINDME_SMTP_AUTH:false}
+      mail.smtp.starttls.enable: ${FINDME_SMTP_STARTTLS:false}
+      mail.smtp.connectiontimeout: 5000
+      mail.smtp.timeout: 10000
+  jackson:
+    default-property-inclusion: non_null
+    serialization:
+      write-dates-as-timestamps: false
+
+server:
+  port: 8080
+  forward-headers-strategy: native
+  error:
+    include-message: never
+    include-stacktrace: never
+  servlet:
+    session:
+      timeout: 8h
+      cookie:
+        name: FINDME_SESSION
+        http-only: true
+        secure: ${FINDME_COOKIE_SECURE:true}
+        same-site: lax
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+  server:
+    port: 8081
+
+springdoc:
+  api-docs:
+    path: /api/docs
+  swagger-ui:
+    path: /api/docs/ui
+    enabled: ${FINDME_SWAGGER_ENABLED:true}
+
+findme:
+  # Öffentliche Basis-URL (wird in QR-Codes und E-Mail-Links verwendet)
+  public-base-url: ${FINDME_PUBLIC_BASE_URL:http://localhost:8088}
+  admin-base-url: ${FINDME_ADMIN_BASE_URL:http://localhost:8088/admin}
+  mail-from: ${FINDME_MAIL_FROM:FindMe <no-reply@findme.example>}
+  cookie-secure: ${FINDME_COOKIE_SECURE:true}
+  rate-limit-disabled: ${FINDME_RATE_LIMIT_DISABLED:false}
+  security:
+    # 32 Byte, Base64 – verschlüsselt TOTP-Geheimnisse (AES-GCM)
+    encryption-key: ${FINDME_ENCRYPTION_KEY:}
+    # Geheimnis für Bot-Schutz-Challenges und IP-Pseudonymisierung
+    hmac-secret: ${FINDME_HMAC_SECRET:}
+    finder-token-days: 365
+  storage:
+    type: ${FINDME_STORAGE_TYPE:s3}
+    local-path: ${FINDME_STORAGE_LOCAL_PATH:./data/uploads}
+    s3:
+      endpoint: ${FINDME_S3_ENDPOINT:http://localhost:9000}
+      region: ${FINDME_S3_REGION:eu-central-1}
+      bucket: ${FINDME_S3_BUCKET:findme}
+      access-key: ${FINDME_S3_ACCESS_KEY:}
+      secret-key: ${FINDME_S3_SECRET_KEY:}
+      path-style: ${FINDME_S3_PATH_STYLE:true}
+      create-bucket: ${FINDME_S3_CREATE_BUCKET:true}
+  bootstrap-admin:
+    email: ${FINDME_ADMIN_EMAIL:}
+    password: ${FINDME_ADMIN_PASSWORD:}
+  retention-cron: "0 15 3 * * *"
+
+logging:
+  level:
+    root: INFO
+    org.hibernate.SQL: WARN
