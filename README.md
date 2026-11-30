@@ -31,10 +31,8 @@ Java, Maven und Node.js sind für den Betrieb **nicht** nötig – gebaut wird i
 
 ### 2. Version mit Git herunterladen
 
-Der aktuelle Stand liegt auf dem Branch `feature/findme-mvp`:
-
 ```bash
-git clone -b feature/findme-mvp https://github.com/pfeiferb72/FindMe.git
+git clone https://github.com/pfeiferb72/FindMe.git
 cd FindMe
 ```
 
@@ -42,7 +40,7 @@ Bereits geklont? Dann genügt:
 
 ```bash
 cd FindMe
-git checkout feature/findme-mvp
+git checkout main
 git pull
 ```
 
