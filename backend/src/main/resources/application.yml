@@ -103,6 +103,10 @@ findme:
   bootstrap-admin:
     email: ${FINDME_ADMIN_EMAIL:}
     password: ${FINDME_ADMIN_PASSWORD:}
+  # Testbenutzer des Profils "hnp"
+  test-user:
+    email: ${FINDME_TEST_USER_EMAIL:}
+    password: ${FINDME_TEST_USER_PASSWORD:}
   retention-cron: "0 15 3 * * *"
 
 logging:

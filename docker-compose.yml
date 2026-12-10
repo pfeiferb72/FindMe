@@ -39,7 +39,8 @@ services:
     image: axllent/mailpit:latest
     restart: unless-stopped
     ports:
-      - "8025:8025"
+      # nur lokal erreichbar – auf Servern per SSH-Tunnel: ssh -L 8025:localhost:8025 <server>
+      - "127.0.0.1:8025:8025"
 
   backend:
     build: ./backend
@@ -75,6 +76,8 @@ services:
       FINDME_MAIL_FROM: ${FINDME_MAIL_FROM}
       FINDME_ADMIN_EMAIL: ${FINDME_ADMIN_EMAIL:-}
       FINDME_ADMIN_PASSWORD: ${FINDME_ADMIN_PASSWORD:-}
+      FINDME_TEST_USER_EMAIL: ${FINDME_TEST_USER_EMAIL:-}
+      FINDME_TEST_USER_PASSWORD: ${FINDME_TEST_USER_PASSWORD:-}
       FINDME_SWAGGER_ENABLED: "true"
 
   web:

@@ -130,6 +130,34 @@ Der Demo-Eigentümer besitzt fünf Gegenstände (Schlüsselbund *verloren*, MacB
 im Portal bei einem Gegenstand die QR-URL öffnen – am besten in einem privaten Browserfenster, damit man nicht
 gleichzeitig als Eigentümer angemeldet ist.
 
+### Profil „hnp“ – Testsystem auf einem Server
+
+Für einen öffentlich erreichbaren Testserver **nicht** das Demo-Profil verwenden (dessen Zugangsdaten stehen in
+dieser README), sondern das Profil `hnp`. Es legt nur die Konten an, deren Zugangsdaten in der `.env` stehen:
+
+```bash
+FINDME_PROFILES=hnp
+FINDME_ADMIN_EMAIL=admin@hnp-datatech.at
+FINDME_ADMIN_PASSWORD=<eigenes Passwort>
+FINDME_TEST_USER_EMAIL=test@hnp-datatech.at
+FINDME_TEST_USER_PASSWORD=<eigenes Passwort>
+```
+
+- **Administrator:** Bei der ersten Anmeldung im Portal unter *Einstellungen* die Zwei-Faktor-Authentifizierung mit
+  der eigenen Authenticator-App einrichten, danach ist die Administration unter `/admin/` nutzbar.
+- **Testbenutzer:** sofort aktiv (keine Bestätigungs-E-Mail), Tarif Premium, mit einem FindMe- („Laptop (Test)“)
+  und einem ContactMe-Gegenstand („Firmenauto (Test)“).
+- Passwörter: mindestens 10 Zeichen, Buchstaben und Ziffern/Sonderzeichen. Erfüllt ein Passwort die Regeln nicht,
+  wird das Konto nicht angelegt und das Backend-Protokoll nennt den Grund.
+- Vorhandene Konten werden nie verändert. Ein späterer Passwortwechsel erfolgt in der Anwendung (*Einstellungen*).
+
+Wechsel von `demo` auf `hnp` (löscht alle Daten, inkl. der Demo-Konten):
+
+```bash
+docker compose down -v
+docker compose up -d --build
+```
+
 ### 8. Häufige Probleme
 
 | Problem | Lösung |
@@ -139,6 +167,8 @@ gleichzeitig als Eigentümer angemeldet ist.
 | Anmeldung schlägt sofort fehl | Browser-Cookies für `localhost` löschen; bei HTTP muss `FINDME_COOKIE_SECURE=false` sein |
 | 2FA-Code wird abgelehnt | Uhrzeit von Rechner bzw. Handy prüfen (TOTP ist zeitbasiert) |
 | Demo-Benutzer fehlen | `FINDME_PROFILES=demo` in `.env` setzen und `docker compose up -d` |
+| Profil `hnp`: Konto fehlt | `docker compose logs backend \| grep hnp` – meist fehlender Eintrag oder zu schwaches Passwort |
+| Test-Postfach am Server | ist nur lokal erreichbar: `ssh -L 8025:localhost:8025 <server>`, dann http://localhost:8025 |
 
 ## Logo des Betreibers
 
