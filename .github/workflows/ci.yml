@@ -84,9 +84,11 @@ jobs:
             echo "::error title=maven::${line:0:500}"
           done
       - name: Testberichte hochladen
-        if: always()
+        if: failure()
+        continue-on-error: true
         uses: actions/upload-artifact@v5
         with:
+          retention-days: 3
           name: backend-test-reports
           path: |
             backend/target/surefire-reports
