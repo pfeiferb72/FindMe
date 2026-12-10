@@ -36,7 +36,7 @@ import at.findme.notification.MailService;
         "findme.bootstrap-admin.email=admin@hnp.test",
         "findme.bootstrap-admin.password=Admin-Test-Passwort-7",
         "findme.test-user.email=tester@hnp.test",
-        "findme.test-user.password=Tester-Test-Passwort-7"})
+        "findme.test-user.password=Pruef-Zugang-2026x"})
 @ActiveProfiles("hnp")
 @AutoConfigureMockMvc
 class HnpProfileIT {
@@ -82,7 +82,7 @@ class HnpProfileIT {
                 + "where u.email = 'tester@hnp.test'", Integer.class)).isEqualTo(2);
 
         mvc.perform(post("/api/auth/login").with(csrf()).contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\":\"tester@hnp.test\",\"password\":\"Tester-Test-Passwort-7\"}"))
+                        .content("{\"email\":\"tester@hnp.test\",\"password\":\"Pruef-Zugang-2026x\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.session.authenticated").value(true));
         // Administrator: Passwort korrekt, Administration erst nach Einrichtung der Zwei-Faktor-Authentifizierung
