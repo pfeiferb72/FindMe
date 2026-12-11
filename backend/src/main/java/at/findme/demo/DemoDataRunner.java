@@ -6,6 +6,7 @@ import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Profile;
@@ -14,6 +15,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import at.findme.common.config.AppProperties;
 import at.findme.common.crypto.Base32;
 import at.findme.common.crypto.SecretCipher;
 import at.findme.item.ItemDto;
@@ -53,9 +55,14 @@ public class DemoDataRunner implements ApplicationRunner {
     private final ItemService items;
     private final SecretCipher cipher;
     private final JdbcTemplate jdbc;
+    private final AppProperties props;
+    private final boolean allowPublic;
 
     public DemoDataRunner(UserRepository users, UserProfileRepository profiles, AuthService auth, PlanService plans,
-                          ItemService items, SecretCipher cipher, JdbcTemplate jdbc) {
+                          ItemService items, SecretCipher cipher, JdbcTemplate jdbc, AppProperties props,
+                          @Value("${findme.allow-public-demo:false}") boolean allowPublic) {
+        this.props = props;
+        this.allowPublic = allowPublic;
         this.users = users;
         this.profiles = profiles;
         this.auth = auth;
@@ -68,6 +75,11 @@ public class DemoDataRunner implements ApplicationRunner {
     @Override
     @Transactional
     public void run(ApplicationArguments args) {
+        if (!allowPublic && !isLocal(props.baseUrl())) {
+            throw new IllegalStateException("Das Demo-Profil legt Konten mit öffentlich bekannten Passwörtern an und ist nur "
+                    + "für lokale Adressen zulässig (FINDME_PUBLIC_BASE_URL=" + props.baseUrl() + "). FINDME_PROFILES "
+                    + "leer lassen (Produktion) oder \"hnp\" verwenden (Testsystem).");
+        }
         if (users.emailExists(DEMO_USER)) {
             return;
         }
@@ -100,6 +112,16 @@ public class DemoDataRunner implements ApplicationRunner {
         createDemoConversation(demo.getId(), keys);
         log.warn("Demo-Konten: {} / {} / {} – Passwort {}; TOTP-Schlüssel für Admin/Moderator: {}",
                 DEMO_USER, DEMO_ADMIN, DEMO_MODERATOR, DEMO_PASSWORD, DEMO_TOTP_SECRET);
+    }
+
+    static boolean isLocal(String baseUrl) {
+        try {
+            String host = java.net.URI.create(baseUrl).getHost();
+            return host != null && (host.equals("localhost") || host.equals("127.0.0.1") || host.equals("[::1]")
+                    || host.equals("::1") || host.endsWith(".localhost") || host.endsWith(".test"));
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
     }
 
     private void privileged(String email, String first, String last, String role) {

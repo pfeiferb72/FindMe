@@ -154,6 +154,20 @@ jobs:
         run: |
           docker compose exec -T backup /usr/local/bin/backup.sh
           docker compose exec -T backup sh -c 'ls -l /backups && cd /backups && sha256sum -c findme-*.sha256'
+      - name: HTTPS-Proxy (Caddy) prüfen
+        run: |
+          FINDME_DOMAIN=localhost docker compose --profile https up -d https
+          ok=0
+          for i in $(seq 1 30); do
+            if curl -sk -o /dev/null -w '%{http_code}' https://localhost/ | grep -q 200; then ok=1; break; fi
+            sleep 2
+          done
+          [ "$ok" = 1 ] || { docker compose logs --no-color https; exit 1; }
+          curl -skI https://localhost/ | tee https.log
+          grep -qi '^strict-transport-security' https.log
+          curl -sk https://localhost/api/auth/session | grep -q '"authenticated":false'
+          # HTTP wird auf HTTPS umgeleitet
+          curl -s -o /dev/null -w '%{http_code}' http://localhost/ | grep -qE '30[18]'
       - name: Diagnose bei Fehler als Check veröffentlichen
         if: failure()
         shell: bash {0}
@@ -166,7 +180,7 @@ jobs:
             echo; echo "## up.log"; [ -f up.log ] && tail -40 up.log
             echo; echo "## smoke.log"; [ -f smoke.log ] && tail -40 smoke.log
             echo; echo "## e2e.log"; [ -f e2e.log ] && tail -60 e2e.log
-            for svc in backend web storage db backup; do
+            for svc in backend web storage db backup https; do
               echo; echo "## logs $svc"; docker compose logs --no-color --tail 60 "$svc" 2>&1
             done
           } > diag.txt 2>&1

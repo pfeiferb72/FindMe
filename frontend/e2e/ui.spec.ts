@@ -163,3 +163,21 @@ test('Administration verlangt den zweiten Faktor', async ({ page: p }) => {
   await expect(p.getByText(/^1[.\u202f\u00a0 ]?248$/)).toBeVisible();
   await expect(p.getByText('Offene Missbrauchsmeldungen')).toBeVisible();
 });
+
+test('Administration: E-Mail-Versand testen', async ({ page: p }) => {
+  const admin = { authenticated: true, id: 2, email: 'admin@findme.example', roles: ['USER', 'ADMIN'], mfaVerified: true, adminMfaRequired: false, language: 'de' };
+  let requested = '';
+  await mockApi(p, {
+    'GET /api/auth/session': (r) => r.fulfill({ json: admin }),
+    'GET /api/admin/email-templates': (r) => r.fulfill({ json: [{ code: 'VERIFY_EMAIL', language: 'de', subject: 'Bitte bestätigen', body: 'Hallo' }] }),
+    'POST /api/admin/test-mail': (r) => {
+      requested = (r.request().postDataJSON() as { to: string }).to;
+      return r.fulfill({ json: { sent: false, server: 'smtp.example.at:587', error: '535 Authentication failed' } });
+    },
+  });
+  await p.goto('/admin/templates');
+  await p.getByLabel('Empfänger').fill('office@hnp-datatech.at');
+  await p.getByRole('button', { name: 'Test-E-Mail senden' }).click();
+  await expect(p.getByText(/fehlgeschlagen: 535 Authentication failed/)).toBeVisible();
+  expect(requested).toBe('office@hnp-datatech.at');
+});
