@@ -1,8 +1,10 @@
-# FindMe – lokales Demosystem / Basis für den Betrieb
+# FindMe & ContactMe – lokales Demosystem und Produktivbetrieb
 #   cp .env.example .env   (Geheimnisse ersetzen!)
 #   docker compose up -d --build
 # Web:      http://localhost:8088        (Admin: /admin/)
-# Mailpit:  http://localhost:8025
+# Optionale Dienste (COMPOSE_PROFILES in der .env, kommagetrennt):
+#   mailpit – Test-Postfach statt echtem Mailversand, http://localhost:8025
+#   https   – Caddy mit automatischem Let's-Encrypt-Zertifikat für FINDME_DOMAIN (Ports 80/443)
 
 name: findme
 
@@ -38,8 +40,10 @@ services:
   mailpit:
     image: axllent/mailpit:latest
     restart: unless-stopped
+    profiles: ["mailpit"]
     ports:
-      - "8025:8025"
+      # nur lokal erreichbar – auf Servern per SSH-Tunnel: ssh -L 8025:localhost:8025 <server>
+      - "127.0.0.1:8025:8025"
 
   backend:
     build: ./backend
@@ -72,10 +76,13 @@ services:
       FINDME_SMTP_PASSWORD: ${FINDME_SMTP_PASSWORD:-}
       FINDME_SMTP_AUTH: ${FINDME_SMTP_AUTH:-false}
       FINDME_SMTP_STARTTLS: ${FINDME_SMTP_STARTTLS:-false}
+      FINDME_SMTP_SSL: ${FINDME_SMTP_SSL:-false}
       FINDME_MAIL_FROM: ${FINDME_MAIL_FROM}
       FINDME_ADMIN_EMAIL: ${FINDME_ADMIN_EMAIL:-}
       FINDME_ADMIN_PASSWORD: ${FINDME_ADMIN_PASSWORD:-}
-      FINDME_SWAGGER_ENABLED: "true"
+      FINDME_TEST_USER_EMAIL: ${FINDME_TEST_USER_EMAIL:-}
+      FINDME_TEST_USER_PASSWORD: ${FINDME_TEST_USER_PASSWORD:-}
+      FINDME_SWAGGER_ENABLED: ${FINDME_SWAGGER_ENABLED:-true}
 
   web:
     build: ./frontend
@@ -86,8 +93,35 @@ services:
     environment:
       BACKEND_UPSTREAM: backend:8080
       ADMIN_ALLOW: ${ADMIN_ALLOW:-all}
+      # Client-IP aus X-Forwarded-For nur vom vorgelagerten HTTPS-Proxy übernehmen
+      TRUSTED_PROXY: 172.31.250.10
     ports:
+      # Mit HTTPS-Proxy nur lokal binden: FINDME_HTTP_PORT=127.0.0.1:8088
       - "${FINDME_HTTP_PORT:-8088}:8080"
+    networks:
+      - default
+      - edge
+
+  https:
+    # TLS-Terminierung mit automatischem Zertifikat (Let's Encrypt); DNS von FINDME_DOMAIN muss auf den Server zeigen
+    image: caddy:2-alpine
+    restart: unless-stopped
+    profiles: ["https"]
+    depends_on:
+      - web
+    environment:
+      FINDME_DOMAIN: ${FINDME_DOMAIN:-}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./deploy/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks:
+      edge:
+        ipv4_address: 172.31.250.10
 
   backup:
     build: ./deploy/backup
@@ -111,3 +145,12 @@ volumes:
   db-data:
   storage-data:
   backups:
+  caddy-data:
+  caddy-config:
+
+networks:
+  default:
+  edge:
+    ipam:
+      config:
+        - subnet: 172.31.250.0/24
