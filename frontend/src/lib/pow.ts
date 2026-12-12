@@ -1,4 +1,5 @@
 /** Bot-Schutz: löst die Proof-of-Work-Aufgabe des Servers im Browser (ohne Drittanbieter). */
+import { sha256 } from './sha256';
 
 export function leadingZeroBits(hash: Uint8Array): number {
   let bits = 0;
@@ -13,7 +14,12 @@ export function leadingZeroBits(hash: Uint8Array): number {
   return bits;
 }
 
-export async function solvePow(challenge: string, difficulty: number, signal?: AbortSignal): Promise<string> {
+/** WebCrypto gibt es nur in sicheren Kontexten (HTTPS, localhost); sonst eigene Implementierung. */
+function webCryptoAvailable(): boolean {
+  return typeof crypto !== 'undefined' && typeof crypto.subtle?.digest === 'function';
+}
+
+export async function solvePow(challenge: string, difficulty: number, signal?: AbortSignal, useWebCrypto = webCryptoAvailable()): Promise<string> {
   if (difficulty <= 0) {
     return '0';
   }
@@ -22,8 +28,18 @@ export async function solvePow(challenge: string, difficulty: number, signal?: A
     if (signal?.aborted) {
       throw new DOMException('abgebrochen', 'AbortError');
     }
-    const digest = await crypto.subtle.digest('SHA-256', enc.encode(`${challenge}:${n}`));
-    if (leadingZeroBits(new Uint8Array(digest)) >= difficulty) {
+    const input = enc.encode(`${challenge}:${n}`);
+    let digest: Uint8Array;
+    if (useWebCrypto) {
+      digest = new Uint8Array(await crypto.subtle.digest('SHA-256', input));
+    } else {
+      digest = sha256(input);
+      // Oberfläche zwischendurch reagieren lassen
+      if (n % 2000 === 1999) {
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      }
+    }
+    if (leadingZeroBits(digest) >= difficulty) {
       return String(n);
     }
   }

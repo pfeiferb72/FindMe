@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { expect, test, type Page, type Route } from '@playwright/test';
 
 /** Simulierte REST-API für reine Oberflächentests. */
@@ -162,4 +163,36 @@ test('Administration verlangt den zweiten Faktor', async ({ page: p }) => {
   await expect(p.getByRole('img', { name: 'HNP DataTech Consulting GmbH' })).toBeVisible();
   await expect(p.getByText(/^1[.\u202f\u00a0 ]?248$/)).toBeVisible();
   await expect(p.getByText('Offene Missbrauchsmeldungen')).toBeVisible();
+});
+
+test('Finder kann auch ohne HTTPS schreiben (kein WebCrypto, Aufruf über http://IP)', async ({ page: p }) => {
+  // Browser stellen crypto.subtle nur in sicheren Kontexten bereit – hier nachgestellt
+  await p.addInitScript(() => Object.defineProperty(window.crypto, 'subtle', { value: undefined, configurable: true }));
+  let sent: Record<string, unknown> | null = null;
+  await mockApi(p, {
+    'GET /api/public/challenge': (r) => r.fulfill({ json: { challenge: '1800000600.10.abc.sig', difficulty: 10 } }),
+    'GET /api/public/f/Tok12345678901234567890': (r) => r.fulfill({ json: { ...page, powDifficulty: 10 } }),
+    'POST /api/public/f/Tok12345678901234567890/contact': async (r) => {
+      sent = r.request().postDataJSON();
+      return r.fulfill({ status: 201, json: { conversationId: 'Pub123456789012345678', accessToken: 'secret', resumeLink: 'http://203.0.113.7:8088/c/Pub123456789012345678#secret' } });
+    },
+    'GET /api/public/conversations/Pub123456789012345678': (r) => r.fulfill({
+      json: conversation([{ id: 1, sender: 'FINDER', body: 'Hallo, hab\'s gefunden.', attachmentIds: [], createdAt: now, own: true }]),
+    }),
+    'POST /api/public/conversations/Pub123456789012345678/read': (r) => r.fulfill({ status: 204 }),
+  });
+
+  await p.goto('/f/Tok12345678901234567890');
+  expect(await p.evaluate(() => typeof window.crypto.subtle)).toBe('undefined');
+  await p.getByLabel('Deine Nachricht').fill('Hallo, hab\'s gefunden.');
+  await p.getByRole('button', { name: 'Nachricht senden' }).click();
+  await expect(p.getByText('Deine Nachricht wurde gesendet!')).toBeVisible();
+  await expect(p.getByText(/digest/)).toHaveCount(0);
+  expect(sent).toMatchObject({ powChallenge: '1800000600.10.abc.sig' });
+
+  // Nonce muss die Aufgabe tatsächlich lösen (Prüfung mit Node-Crypto)
+  const nonce = String((sent as unknown as Record<string, unknown>).powNonce);
+  const digest = createHash('sha256').update(`1800000600.10.abc.sig:${nonce}`).digest();
+  expect(digest[0]).toBe(0);
+  expect(digest[1] & 0xc0).toBe(0);
 });
