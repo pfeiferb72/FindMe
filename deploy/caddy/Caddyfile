@@ -1,0 +1,17 @@
+# FindMe & ContactMe – HTTPS mit automatischem Let's-Encrypt-Zertifikat
+# Aktivierung: COMPOSE_PROFILES=https und FINDME_DOMAIN=<domain> in der .env
+{
+	admin off
+}
+
+{$FINDME_DOMAIN} {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+	request_body {
+		max_size 13MB
+	}
+	reverse_proxy web:8080
+}

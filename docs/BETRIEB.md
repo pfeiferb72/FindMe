@@ -19,7 +19,8 @@ docker compose up -d --build
 ```
 
 Nach dem Start: `docker compose ps` (alle Dienste *healthy*), danach `bash deploy/smoke-test.sh`
-(nur mit Demo-Profil).
+(nur mit Demo-Profil). Für den Produktivbetrieb die Abschnitte *E-Mail-Versand* und *HTTPS* sowie die
+Produktions-Checkliste beachten.
 
 ## Konfiguration (`.env`)
 
@@ -41,19 +42,70 @@ Weitere Backend-Parameter (Umgebungsvariablen): `FINDME_DB_POOL`, `FINDME_SWAGGE
 empfohlen), `FINDME_RATE_LIMIT_DISABLED` (nur Tests). Fachliche Parameter (Limits, Fristen, Texte, Wartungsmodus,
 Sprachen, Bot-Schutz) werden im Administrationsbereich gepflegt.
 
+## E-Mail-Versand (echter Mailserver)
+
+Ohne Profil `mailpit` versendet das System echte E-Mails über den in der `.env` eingetragenen SMTP-Server
+(Registrierung, Passwort vergessen, neue Nachricht, Kontaktfreigabe, Systemnachrichten …).
+
+| Variable | Bedeutung |
+|---|---|
+| `FINDME_SMTP_HOST`, `FINDME_SMTP_PORT` | Mailserver und Port |
+| `FINDME_SMTP_USER`, `FINDME_SMTP_PASSWORD` | Zugangsdaten des Postfachs |
+| `FINDME_SMTP_AUTH` | `true` bei Anmeldung am Mailserver (Regelfall) |
+| `FINDME_SMTP_STARTTLS` | `true` für Port 587 (TLS wird erzwungen, kein Rückfall auf Klartext) |
+| `FINDME_SMTP_SSL` | `true` für Port 465 (SMTPS) |
+| `FINDME_MAIL_FROM` | Absender, z. B. `FindMe & ContactMe <no-reply@hnp-datatech.at>` – muss zum Postfach passen bzw. vom Mailserver erlaubt sein |
+
+Typische Einstellungen:
+
+| Anbieter | Host | Port | Hinweise |
+|---|---|---|---|
+| Microsoft 365 / Exchange Online | `smtp.office365.com` | 587, STARTTLS | „Authentifiziertes SMTP“ für das Postfach im Admin-Center aktivieren |
+| Google Workspace | `smtp.gmail.com` | 587, STARTTLS | App-Passwort verwenden |
+| Webhoster / eigener Mailserver | laut Anbieter | 587 STARTTLS oder 465 SSL | Postfach-Zugangsdaten |
+| Versanddienst (z. B. Brevo, Mailjet, Amazon SES) | laut Anbieter | 587, STARTTLS | eigene SMTP-Zugangsdaten, Absenderdomain verifizieren |
+
+Damit E-Mails nicht im Spam landen, müssen für die Absenderdomain **SPF**, **DKIM** und **DMARC** im DNS eingerichtet
+sein (Vorgaben des Mail-Anbieters).
+
+Prüfen:
+
+- Beim Start protokolliert das Backend, ob der Mailserver erreichbar ist und die Anmeldung funktioniert:
+  `docker compose logs backend | grep -i mailserver`
+- Administration → *E-Mail-Vorlagen* → **Test-E-Mail senden** zeigt bei Fehlern die Antwort des Mailservers
+  (z. B. `535 Authentication failed`).
+- Vorübergehende Fehler des Mailservers werden automatisch wiederholt (3 Versuche); endgültige Fehler stehen im
+  Backend-Protokoll („endgültig nicht zugestellt“).
+
 ## HTTPS (SEC01)
 
-Der Dienst `web` spricht intern HTTP auf Port 8080. Für den Produktivbetrieb einen TLS-Terminator vorschalten
-(Beispiel: `deploy/nginx/tls.conf.example` mit HSTS und Weiterleitung von HTTP auf HTTPS), alternativ Traefik/Caddy
-oder den Load Balancer des Hosters. Der Terminator muss `X-Forwarded-For` und `X-Forwarded-Proto` setzen.
+Empfohlen: der mitgelieferte Dienst `https` (Caddy). Er holt und erneuert das Zertifikat von Let's Encrypt
+automatisch, leitet HTTP auf HTTPS um und setzt HSTS.
+
+1. DNS-A-Eintrag der Domain (z. B. `findme.hnp-datatech.at`) auf die Server-IP setzen.
+2. Ports **80 und 443** in der Firewall (auch beim Hoster) öffnen.
+3. In der `.env`:
+   ```bash
+   COMPOSE_PROFILES=https
+   FINDME_DOMAIN=findme.hnp-datatech.at
+   FINDME_PUBLIC_BASE_URL=https://findme.hnp-datatech.at
+   FINDME_COOKIE_SECURE=true
+   FINDME_HTTP_PORT=127.0.0.1:8088      # Port 8088 nicht mehr öffentlich
+   ```
+4. `docker compose up -d` – das Zertifikat ist nach wenigen Sekunden aktiv (`docker compose logs https`).
+
+Die echte Client-IP (Rate Limiting, IP-Beschränkung der Administration) wird vom Proxy übernommen. Alternativ kann
+ein eigener TLS-Terminator vorgeschaltet werden (Beispiel `deploy/nginx/tls.conf.example`); er muss
+`X-Forwarded-For` und `X-Forwarded-Proto` setzen.
 
 ## Produktions-Checkliste
 
 - [ ] Alle Geheimnisse in `.env` ersetzt, Datei nur für root lesbar
-- [ ] `FINDME_PROFILES` leer, `FINDME_COOKIE_SECURE=true`, `FINDME_SWAGGER_ENABLED=false`
+- [ ] `FINDME_PROFILES` leer (das Demo-Profil startet auf öffentlichen Adressen nicht), `FINDME_COOKIE_SECURE=true`,
+      `FINDME_SWAGGER_ENABLED=false`
 - [ ] Endgültige Domain in `FINDME_PUBLIC_BASE_URL`
-- [ ] TLS-Terminator mit HSTS, Port 8088 nicht öffentlich erreichbar
-- [ ] Mailpit-Dienst entfernt, echter SMTP konfiguriert (SPF/DKIM/DMARC der Absenderdomain)
+- [ ] `COMPOSE_PROFILES=https` (ohne `mailpit`), `FINDME_HTTP_PORT=127.0.0.1:8088`
+- [ ] Echter SMTP konfiguriert, Test-E-Mail aus der Administration angekommen, SPF/DKIM/DMARC der Absenderdomain
 - [ ] Administrator angelegt, 2FA aktiv, `ADMIN_ALLOW` eingeschränkt
 - [ ] Datenschutzerklärung und Impressum gepflegt (`text.privacy.de/en`, `text.imprint.de/en`)
 - [ ] Aufbewahrungsfristen rechtlich geprüft (Kap. 11.2)

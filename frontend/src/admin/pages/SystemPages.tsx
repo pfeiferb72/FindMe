@@ -90,6 +90,39 @@ export function SettingsPage() {
 
 interface Template { code: string; language: string; subject: string; body: string }
 
+/** Test des E-Mail-Versands (SMTP-Konfiguration aus der .env). */
+function TestMailCard() {
+  const [to, setTo] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState('');
+  const [error, setError] = useState('');
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    setMsg('');
+    setError('');
+    setBusy(true);
+    try {
+      const r = await api<{ sent: boolean; server: string; error?: string }>('/api/admin/test-mail', { method: 'POST', body: { to } });
+      if (r.sent) setMsg(`Test-E-Mail an ${to} über ${r.server} versendet. Bitte Posteingang (und Spam-Ordner) prüfen.`);
+      else setError(`Versand über ${r.server} fehlgeschlagen: ${r.error ?? 'unbekannter Fehler'}`);
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <form className="card" onSubmit={submit} aria-label="E-Mail-Versand testen">
+      <h2>E-Mail-Versand testen</h2>
+      <p className="muted small">Sendet eine Test-E-Mail mit der aktuellen SMTP-Konfiguration des Servers.</p>
+      <Alert kind="ok">{msg}</Alert>
+      <Alert kind="error">{error}</Alert>
+      <Field label="Empfänger">{(id) => <input id={id} type="email" required maxLength={320} value={to} onChange={(e) => setTo(e.target.value)} />}</Field>
+      <button className="btn" type="submit" disabled={busy}>{busy ? 'Wird gesendet …' : 'Test-E-Mail senden'}</button>
+    </form>
+  );
+}
+
 export function TemplatesPage() {
   const templates = useAsync(() => api<Template[]>('/api/admin/email-templates'), []);
   const [selected, setSelected] = useState<Template | null>(null);
@@ -111,6 +144,7 @@ export function TemplatesPage() {
   return (
     <>
       <h1>E-Mail-Vorlagen</h1>
+      <TestMailCard />
       <p className="muted small">Platzhalter in doppelten geschweiften Klammern, z. B. <span className="mono">{'{{link}}'}</span>, <span className="mono">{'{{item}}'}</span>. Nachrichtentexte aus Konversationen werden aus Datenschutzgründen nie per E-Mail versendet.</p>
       <div className="grid two">
         <div className="card">

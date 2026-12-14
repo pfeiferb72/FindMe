@@ -130,6 +130,59 @@ Der Demo-Eigentümer besitzt fünf Gegenstände (Schlüsselbund *verloren*, MacB
 im Portal bei einem Gegenstand die QR-URL öffnen – am besten in einem privaten Browserfenster, damit man nicht
 gleichzeitig als Eigentümer angemeldet ist.
 
+### Profil „hnp“ – Testsystem auf einem Server
+
+Für einen öffentlich erreichbaren Testserver **nicht** das Demo-Profil verwenden (dessen Zugangsdaten stehen in
+dieser README), sondern das Profil `hnp`. Es legt nur die Konten an, deren Zugangsdaten in der `.env` stehen:
+
+```bash
+FINDME_PROFILES=hnp
+FINDME_ADMIN_EMAIL=admin@hnp-datatech.at
+FINDME_ADMIN_PASSWORD=<eigenes Passwort>
+FINDME_TEST_USER_EMAIL=test@hnp-datatech.at
+FINDME_TEST_USER_PASSWORD=<eigenes Passwort>
+```
+
+- **Administrator:** Bei der ersten Anmeldung im Portal unter *Einstellungen* die Zwei-Faktor-Authentifizierung mit
+  der eigenen Authenticator-App einrichten, danach ist die Administration unter `/admin/` nutzbar.
+- **Testbenutzer:** sofort aktiv (keine Bestätigungs-E-Mail), Tarif Premium, mit einem FindMe- („Laptop (Test)“)
+  und einem ContactMe-Gegenstand („Firmenauto (Test)“).
+- Passwörter: mindestens 10 Zeichen, Buchstaben und Ziffern/Sonderzeichen. Erfüllt ein Passwort die Regeln nicht,
+  wird das Konto nicht angelegt und das Backend-Protokoll nennt den Grund.
+- Vorhandene Konten werden nie verändert. Ein späterer Passwortwechsel erfolgt in der Anwendung (*Einstellungen*).
+
+Wechsel von `demo` auf `hnp` (löscht alle Daten, inkl. der Demo-Konten):
+
+```bash
+docker compose down -v
+docker compose up -d --build
+```
+
+### Produktivbetrieb (echte E-Mails, HTTPS)
+
+Für den Echtbetrieb in der `.env`:
+
+```bash
+COMPOSE_PROFILES=https                       # HTTPS mit automatischem Zertifikat, kein Test-Postfach
+FINDME_DOMAIN=findme.hnp-datatech.at         # DNS-A-Eintrag auf den Server, Ports 80/443 offen
+FINDME_PUBLIC_BASE_URL=https://findme.hnp-datatech.at
+FINDME_COOKIE_SECURE=true
+FINDME_HTTP_PORT=127.0.0.1:8088
+FINDME_PROFILES=                             # keine Demo-/Testkonten
+FINDME_SWAGGER_ENABLED=false
+
+FINDME_SMTP_HOST=smtp.office365.com          # Mailserver des Absenderpostfachs
+FINDME_SMTP_PORT=587
+FINDME_SMTP_USER=no-reply@hnp-datatech.at
+FINDME_SMTP_PASSWORD=<Passwort>
+FINDME_SMTP_AUTH=true
+FINDME_SMTP_STARTTLS=true
+FINDME_MAIL_FROM=FindMe & ContactMe <no-reply@hnp-datatech.at>
+```
+
+Danach `docker compose up -d --build`, in der Administration unter *E-Mail-Vorlagen* eine **Test-E-Mail** senden.
+Details, Anbieter-Einstellungen und Checkliste: [Betriebsanleitung](docs/BETRIEB.md).
+
 ### 8. Häufige Probleme
 
 | Problem | Lösung |
@@ -139,6 +192,10 @@ gleichzeitig als Eigentümer angemeldet ist.
 | Anmeldung schlägt sofort fehl | Browser-Cookies für `localhost` löschen; bei HTTP muss `FINDME_COOKIE_SECURE=false` sein |
 | 2FA-Code wird abgelehnt | Uhrzeit von Rechner bzw. Handy prüfen (TOTP ist zeitbasiert) |
 | Demo-Benutzer fehlen | `FINDME_PROFILES=demo` in `.env` setzen und `docker compose up -d` |
+| Profil `hnp`: Konto fehlt | `docker compose logs backend \| grep hnp` – meist fehlender Eintrag oder zu schwaches Passwort |
+| Test-Postfach am Server | ist nur lokal erreichbar: `ssh -L 8025:localhost:8025 <server>`, dann http://localhost:8025 |
+| E-Mails kommen nicht an | `docker compose logs backend \| grep -i mail`, Test-E-Mail in der Administration, Spam-Ordner prüfen |
+| Backend startet nicht: „Demo-Profil … nur für lokale Adressen“ | Auf Servern `FINDME_PROFILES=hnp` oder leer verwenden |
 
 ## Logo des Betreibers
 

@@ -21,6 +21,7 @@ import at.findme.common.error.ApiException;
 import at.findme.common.security.AppUserPrincipal;
 import at.findme.common.settings.SettingsService;
 import at.findme.notification.EmailTemplateService;
+import at.findme.notification.MailService;
 import at.findme.notification.NotificationService;
 import at.findme.notification.NotificationType;
 import at.findme.retention.RetentionService;
@@ -42,6 +43,9 @@ public class AdminSystemController {
     public record TemplateUpdate(@NotBlank @Size(max = 200) String subject, @NotBlank @Size(max = 20000) String body) {
     }
 
+    public record TestMail(@NotBlank @jakarta.validation.constraints.Email @Size(max = 320) String to) {
+    }
+
     public record SystemMessage(@NotBlank @Size(max = 200) String title, @NotBlank @Size(max = 1000) String message,
                                 boolean sendEmail) {
     }
@@ -52,9 +56,12 @@ public class AdminSystemController {
     private final NotificationService notifications;
     private final RetentionService retention;
     private final AuditService audit;
+    private final MailService mail;
 
     public AdminSystemController(JdbcTemplate jdbc, SettingsService settings, EmailTemplateService templates,
-                                 NotificationService notifications, RetentionService retention, AuditService audit) {
+                                 NotificationService notifications, RetentionService retention, AuditService audit,
+                                 MailService mail) {
+        this.mail = mail;
         this.jdbc = jdbc;
         this.settings = settings;
         this.templates = templates;
@@ -163,6 +170,18 @@ public class AdminSystemController {
         }
         audit.admin(admin, "SYSTEM_MESSAGE_SENT", "SYSTEM", null, req.title(), "recipients=" + ids.size());
         return Map.of("recipients", ids.size());
+    }
+
+    /** Test des E-Mail-Versands mit der aktuellen SMTP-Konfiguration. */
+    @PostMapping("/test-mail")
+    public Map<String, Object> testMail(@AuthenticationPrincipal AppUserPrincipal admin, @Valid @RequestBody TestMail req) {
+        var error = mail.sendTest(req.to());
+        audit.admin(admin, "TEST_MAIL_SENT", "SYSTEM", null, null, error.isEmpty() ? "ok" : "failed");
+        Map<String, Object> result = new java.util.LinkedHashMap<>();
+        result.put("sent", error.isEmpty());
+        result.put("server", mail.serverDescription());
+        error.ifPresent(e -> result.put("error", e));
+        return result;
     }
 
     @PostMapping("/retention/run")

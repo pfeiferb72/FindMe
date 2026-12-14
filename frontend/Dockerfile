@@ -9,7 +9,8 @@ RUN npm run build
 # ---- Auslieferung über Nginx (Reverse Proxy für /api) ----
 FROM nginx:stable-alpine
 ENV BACKEND_UPSTREAM=backend:8080 \
-    ADMIN_ALLOW=all
+    ADMIN_ALLOW=all \
+    TRUSTED_PROXY=172.31.250.10
 COPY nginx/default.conf.template /etc/nginx/templates/default.conf.template
 COPY nginx/security-headers.conf /etc/nginx/snippets/security-headers.conf
 COPY --from=build /app/dist /usr/share/nginx/html
