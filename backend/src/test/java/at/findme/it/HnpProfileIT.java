@@ -34,7 +34,7 @@ import at.findme.notification.MailService;
         "findme.security.hmac-secret=dGVzdC1zZWNyZXQtdGVzdC1zZWNyZXQtdGVzdC1zZWNyZXQtMTIzNA==",
         "findme.security.encryption-key=MDEyMzQ1Njc4OTAxMjM0NTY3ODkwMTIzNDU2Nzg5MDE=",
         "findme.bootstrap-admin.email=admin@hnp.test",
-        "findme.bootstrap-admin.password=Admin-Test-Passwort-7",
+        "findme.bootstrap-admin.password=Verwalter-Zugang-2026x",
         "findme.test-user.email=tester@hnp.test",
         "findme.test-user.password=Pruef-Zugang-2026x"})
 @ActiveProfiles("hnp")
@@ -87,7 +87,7 @@ class HnpProfileIT {
                 .andExpect(jsonPath("$.session.authenticated").value(true));
         // Administrator: Passwort korrekt, Administration erst nach Einrichtung der Zwei-Faktor-Authentifizierung
         mvc.perform(post("/api/auth/login").with(csrf()).contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\":\"admin@hnp.test\",\"password\":\"Admin-Test-Passwort-7\"}"))
+                        .content("{\"email\":\"admin@hnp.test\",\"password\":\"Verwalter-Zugang-2026x\"}"))
                 .andExpect(status().isOk());
     }
 }
