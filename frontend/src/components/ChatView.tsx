@@ -112,6 +112,10 @@ export function ChatView({ base, viewer, initial, reload, shareDefaults, extraAc
   };
 
   const sendLocation = () => {
+    if (!window.isSecureContext) {
+      setError(t('finder.locationNeedsHttps'));
+      return;
+    }
     if (!navigator.geolocation) {
       setError(t('finder.locationDenied'));
       return;

@@ -74,6 +74,10 @@ export default function FinderPage() {
   };
 
   const locate = () => {
+    if (!window.isSecureContext) {
+      setError(t('finder.locationNeedsHttps'));
+      return;
+    }
     if (!navigator.geolocation) {
       setError(t('finder.locationDenied'));
       return;
